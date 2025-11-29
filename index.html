@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Feedback Portal — Full</title>
+
+<!-- FontAwesome for icons (optional) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Main stylesheet -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN UI -->
+<div id="loginPage" class="login-overlay">
+  <div class="login-box">
+    <h2>Feedback Portal</h2>
+    <p class="muted">Login with test accounts: <strong>admin/admin123</strong> or <strong>student/student123</strong></p>
+    <label>Username</label>
+    <input id="user" class="input" />
+    <label>Password</label>
+    <input id="pass" type="password" class="input" />
+    <div class="row">
+      <button id="loginBtn" class="btn btn-primary">Login</button>
+      <button id="demoSeedBtn" class="btn btn-ghost">Seed</button>
+    </div>
+    <p id="loginError" class="error" style="display:none;">Invalid credentials</p>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside id="sidebar" class="sidebar" aria-hidden="true">
+  <h2>Feedback Portal</h2>
+  <nav>
+    <a data-page="dashboard">Dashboard</a>
+    <a data-page="feedback">Feedback</a>
+    <a data-page="courses">Courses</a>
+    <a data-page="professors">Professors</a>
+    <a data-page="help">Help Center</a>
+    <a data-page="bulletin">Bulletin</a>
+    <hr>
+    <a data-page="admin" id="adminLink">Admin Dashboard</a>
+  </nav>
+</aside>
+
+<!-- Main content -->
+<main class="main">
+  <header class="topbar">
+    <h2 id="pageTitle">Dashboard - Student Feedback System</h2>
+    <div class="top-actions">
+      <button id="logoutBtn" class="btn btn-danger" style="display:none">Logout</button>
+      <button id="accountBtn" class="btn btn-ghost">My Account</button>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="page-section">
+    <div class="cards">
+      <div class="card green"><div class="card-title">Feedback Topics</div><div class="card-num">3</div></div>
+      <div class="card yellow"><div class="card-title">Students Count</div><div class="card-num">41</div></div>
+      <div class="card blue"><div class="card-title">Feedbacks Received</div><div id="totalFeedbacks" class="card-num">0</div></div>
+    </div>
+  </section>
+
+  <!-- Student Feedback (replaced full system) -->
+  <section id="feedback" class="page-section" style="display:none"></section>
+
+  <!-- Courses (student) -->
+  <section id="courses" class="page-section" style="display:none">
+    <h3 class="section-title">BSIS Courses</h3>
+    <div id="coursesList" class="courses-grid"></div>
+  </section>
+
+  <!-- Professors -->
+  <section id="professors" class="page-section" style="display:none">
+    <div class="row between">
+      <h3 class="section-title">Professors</h3>
+      <input id="profSearch" class="search-input" placeholder="Search professors by name or course">
+    </div>
+    <div id="profGrid" class="prof-grid"></div>
+  </section>
+
+  <!-- Help (student) -->
+  <section id="help" class="page-section" style="display:none">
+    <h3 class="section-title">Help Center — Student</h3>
+    <div class="card-box">
+      <h4>How to submit feedback</h4>
+      <ol>
+        <li>Open <strong>Feedback</strong> and click <em>Submit Feedback</em>.</li>
+        <li>Choose a category, optionally add course/professor, write message, Submit.</li>
+        <li>Admins will review and change status; you can view status in the table.</li>
+      </ol>
+      <h4>Where to see announcements</h4>
+      <p>Open <strong>Bulletin</strong> to view announcements posted by admins.</p>
+    </div>
+  </section>
+
+  <!-- Bulletin (student view read-only) -->
+  <section id="bulletin" class="page-section" style="display:none">
+    <h3 class="section-title">Bulletin — Announcements</h3>
+    <div id="bulletinList" class="bulletin-list"></div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="admin" class="page-section" style="display:none">
+    <h3 class="section-title">Admin Panel</h3>
+
+    <!-- Manage Feedback -->
+    <div class="card-box">
+      <h4>Student Feedback (Manage)</h4>
+      <div class="table-container">
+        <table class="styled-table" id="adminFeedbackTable">
+          <thead><tr><th>Category</th><th>Course</th><th>Professor</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Courses management -->
+    <div class="card-box">
+      <h4>Courses (Add / Edit / Delete)</h4>
+      <div class="row wrap">
+        <input id="courseCode" placeholder="Course code e.g. IT101" class="input small">
+        <input id="courseTitle" placeholder="Title" class="input small">
+        <input id="courseDesc" placeholder="Description" class="input wide">
+        <button id="addCourseBtn" class="btn btn-primary">Add Course</button>
+      </div>
+      <div id="adminCoursesList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Professors management -->
+    <div class="card-box">
+      <h4>Professors (Add / Edit / Delete)</h4>
+      <div class="row wrap">
+        <input id="profName" placeholder="Name" class="input small">
+        <input id="profDegree" placeholder="Degree" class="input small">
+        <input id="profCourse" placeholder="Course taught" class="input small">
+        <input id="profPhoto" placeholder="Image URL (optional)" class="input wide">
+        <button id="addProfBtn" class="btn btn-primary">Add Professor</button>
+      </div>
+      <div id="adminProfList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Bulletin management -->
+    <div class="card-box">
+      <h4>Bulletin (Publish / Edit / Delete)</h4>
+      <div class="row wrap">
+        <input id="bulletinTitle" placeholder="Title" class="input small">
+        <input id="bulletinBody" placeholder="Message" class="input wide">
+        <button id="addBulletinBtn" class="btn btn-primary">Post</button>
+      </div>
+      <div id="adminBulletinList" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card-box">
+      <h4>Help — Admin</h4>
+      <p>As an admin you can:</p>
+      <ul>
+        <li>Change feedback status (Pending / Reviewed / Completed)</li>
+        <li>Add/Edit/Delete courses and professors — changes reflect for students</li>
+        <li>Post/Edit/Delete bulletins — students see them in Bulletin</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- Scripts -->
+<script src="script-common.js"></script>
+<script src="script-student.js"></script>
+<script src="script-admin.js"></script>
+</body>
+</html>
